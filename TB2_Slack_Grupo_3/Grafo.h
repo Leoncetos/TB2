@@ -110,6 +110,16 @@ public:
         }
     }
 
-
-    //aa
+    // Metodo adicional 1: Obtener vecinos directos de un vertice
+    vector<AristaGrafo<T>> obtenerVecinos(const T& v) const {
+        vector<AristaGrafo<T>> vecinos;
+        VerticeGrafo<T>* vPtr = buscarVerticePtr(v);
+        if (!vPtr) return vecinos;
+        AristaGrafo<T>* ar = vPtr->listaAristas;
+        while (ar) {
+            vecinos.push_back(*ar);
+            ar = ar->siguiente;
+        }
+        return vecinos;
+    }
 };
