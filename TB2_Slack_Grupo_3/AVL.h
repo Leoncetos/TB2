@@ -1,4 +1,4 @@
-completandotemplate <typename K, typename V>
+template <typename K, typename V>
 struct NodoAVL {
     K clave;
     V valor;
@@ -144,7 +144,35 @@ private:
         inOrdenRec(nodo->der, res, limite);
     }
 
-   
+    template <typename Predicado>
+    void filtrarRec(NodoAVL<K, V>* nodo, Predicado pred, vector<V>& res, int limite) const {
+        if (!nodo || (limite > 0 && (int)res.size() >= limite)) return;
+        filtrarRec(nodo->izq, pred, res, limite);
+        if ((limite < 0 || (int)res.size() < limite) && pred(nodo->valor)) {
+            res.push_back(nodo->valor);
+        }
+        filtrarRec(nodo->der, pred, res, limite);
+    }
+
+    void buscarRangoRec(NodoAVL<K, V>* nodo, const K& minK, const K& maxK, vector<V>& res) const {
+        if (!nodo) return;
+        if (minK < nodo->clave) buscarRangoRec(nodo->izq, minK, maxK, res);
+        if (nodo->clave >= minK && nodo->clave <= maxK) res.push_back(nodo->valor);
+        if (maxK > nodo->clave) buscarRangoRec(nodo->der, minK, maxK, res);
+    }
+
+    int contarHojasRec(NodoAVL<K, V>* nodo) const {
+        if (!nodo) return 0;
+        if (!nodo->izq && !nodo->der) return 1;
+        return contarHojasRec(nodo->izq) + contarHojasRec(nodo->der);
+    }
+
+    void limpiarRec(NodoAVL<K, V>* nodo) {
+        if (!nodo) return;
+        limpiarRec(nodo->izq);
+        limpiarRec(nodo->der);
+        delete nodo;
+    }
 
 public:
     ArbolAVL() : raiz(nullptr), tamano(0) {}
@@ -176,7 +204,19 @@ public:
         return res;
     }
 
-   
+    template <typename Predicado>
+    vector<V> filtrar(Predicado pred, int limite = 50) const {
+        vector<V> res;
+        filtrarRec(raiz, pred, res, limite);
+        return res;
+    }
+
+    vector<V> buscarRango(const K& minK, const K& maxK) const {
+        vector<V> res;
+        buscarRangoRec(raiz, minK, maxK, res);
+        return res;
+    }
+
     int contarHojas() const {
         return contarHojasRec(raiz);
     }
