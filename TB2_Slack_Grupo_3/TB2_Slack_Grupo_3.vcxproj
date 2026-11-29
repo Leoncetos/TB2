@@ -136,6 +136,7 @@
     <ClInclude Include="Emoji.h" />
     <ClInclude Include="Estado.h" />
     <ClInclude Include="FuncionesHash.h" />
+    <ClInclude Include="Grafo.h" />
     <ClInclude Include="HeapSort.h" />
     <ClInclude Include="Hilo.h" />
     <ClInclude Include="ListaDoble.h" />
