@@ -156,4 +156,63 @@ public:
         }
         return visitados;
     }
+
+    // Metodo adicional 3: Verificar camino entre dos vertices mediante DFS reutilizando Pila<T> de clase
+    bool existeCaminoDFS(const T& origen, const T& destino) const {
+        if (!buscarVerticePtr(origen) || !buscarVerticePtr(destino)) return false;
+        if (origen == destino) return true;
+
+        vector<T> visitados;
+        Pila<T> pilaDFS;
+        pilaDFS.push(origen);
+
+        while (!pilaDFS.estaVacia()) {
+            T actual = pilaDFS.top();
+            pilaDFS.pop();
+            if (actual == destino) return true;
+
+            bool yaVisitado = false;
+            for (const auto& x : visitados) {
+                if (x == actual) {
+                    yaVisitado = true;
+                    break;
+                }
+            }
+            if (!yaVisitado) {
+                visitados.push_back(actual);
+                VerticeGrafo<T>* vPtr = buscarVerticePtr(actual);
+                if (!vPtr) continue;
+                AristaGrafo<T>* ar = vPtr->listaAristas;
+                while (ar) {
+                    pilaDFS.push(ar->destino);
+                    ar = ar->siguiente;
+                }
+            }
+        }
+        return false;
+    }
+
+    // Metodo adicional 4: Vertice con mayor suma de pesos de interacciones salientes
+    T obtenerVerticeMasActivo(int& pesoMaxOut) const {
+        pesoMaxOut = 0;
+        T mejor = T();
+        VerticeGrafo<T>* vAct = cabezaVertices;
+        while (vAct) {
+            int suma = 0;
+            AristaGrafo<T>* ar = vAct->listaAristas;
+            while (ar) {
+                suma += ar->peso;
+                ar = ar->siguiente;
+            }
+            if (suma > pesoMaxOut) {
+                pesoMaxOut = suma;
+                mejor = vAct->dato;
+            }
+            vAct = vAct->siguiente;
+        }
+        return mejor;
+    }
+
+    int getNumVertices() const { return numVertices; }
+    int getNumAristas() const { return numAristas; }
 };
