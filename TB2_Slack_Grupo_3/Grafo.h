@@ -122,4 +122,38 @@ public:
         }
         return vecinos;
     }
+
+    // Metodo adicional 2: Recorrido en anchura (BFS) reutilizando Cola<T> de clase
+    vector<T> recorridoBFS(const T& inicio, int maxNodos = 30) const {
+        vector<T> visitados;
+        if (!buscarVerticePtr(inicio)) return visitados;
+
+        Cola<T> colaBFS;
+        colaBFS.encolar(inicio);
+        visitados.push_back(inicio);
+
+        while (!colaBFS.estaVacia() && (int)visitados.size() < maxNodos) {
+            T actual = colaBFS.obtenerFrente();
+            colaBFS.desencolar();
+
+            VerticeGrafo<T>* vPtr = buscarVerticePtr(actual);
+            if (!vPtr) continue;
+            AristaGrafo<T>* ar = vPtr->listaAristas;
+            while (ar && (int)visitados.size() < maxNodos) {
+                bool yaVisitado = false;
+                for (const auto& x : visitados) {
+                    if (x == ar->destino) {
+                        yaVisitado = true;
+                        break;
+                    }
+                }
+                if (!yaVisitado) {
+                    visitados.push_back(ar->destino);
+                    colaBFS.encolar(ar->destino);
+                }
+                ar = ar->siguiente;
+            }
+        }
+        return visitados;
+    }
 };
