@@ -43,6 +43,9 @@ using namespace std;
 #include "MergeSort.h"
 #include "TimSort.h"
 
+//
+#include "Grafo.h  "
+
 class SlackSistema {
 private:
     ListaDoble<Usuario> usuarios;
@@ -60,6 +63,10 @@ private:
     TablaHash<int, Usuario*> indiceUsuarios;
     TablaHash<int, Canal*> indiceCanales;
     TablaHash<string, Canal*> indiceCanalesNombre;
+
+    //
+    Grafo<int> grafoInteracciones;
+
 
     int nextUserId, nextCanalId, nextMensajeId, nextHiloId, nextNotifId, nextActId, nextAmistadId;
 
@@ -363,6 +370,19 @@ public:
             Mensaje versionPrevia(idMRef, autor, canal, 0, "texto", textoPrevio, fecha);
             ediciones.push(versionPrevia);
             out << "E|" << idMRef << "|" << autor << "|" << canal << "|" << textoPrevio << "|" << fecha << "\n";
+        }
+
+        //6. Poblar los 2 Arboles Balanceados (AVL) y el Grafo de Interacciones
+        grafoInteracciones.limpiar();
+
+
+        // Construir grafo de interacciones entre usuarios (menciones)
+        for (int i = 1; i <= 1500; i++) {
+            int uOrigen = aleatorioRango(N_USR) + 1;
+            int uDestino = aleatorioRango(N_USR) + 1;
+            if (uOrigen != uDestino) {
+                grafoInteracciones.agregarArista(uOrigen, uDestino, 1, "mencion", false);
+            }
         }
 
         out.close();
