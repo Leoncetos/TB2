@@ -653,6 +653,7 @@ public:
                     }
                     else {
                         amistades.insertarFinal(Amistad(nextAmistadId++, u1, u2));
+                        grafoInteracciones.agregarArista(u1, u2, 1, "amistad", true);
                         registrarLog(u1, "NUEVA_AMISTAD", "Amistad entre #" + to_string(u1) + " y #" + to_string(u2));
                         cout << "OK: Amistad creada entre Usuario #" << u1 << " y Usuario #" << u2 << ".\n";
                     }
@@ -769,6 +770,7 @@ public:
                         k++;
                     }
                     notificaciones.encolar(Notificacion(nextNotifId++, idMencionado, idNuevo, "mencion", false));
+                    grafoInteracciones.agregarArista(idAutor, idMencionado, 1, "mencion", false);
                 }
                 else {
                     notificaciones.encolar(Notificacion(nextNotifId++, idAutor, idNuevo, "mensaje_nuevo", false));
