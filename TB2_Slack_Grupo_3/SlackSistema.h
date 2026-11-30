@@ -500,6 +500,7 @@ public:
                 canales.insertarFinal(nuevo);
                 indiceCanales.insertar(idNuevo, nuevo);
                 indiceCanalesNombre.insertar(nom, nuevo);
+                arbolCanalesAVL.insertar(idNuevo, nuevo);
                 registrarLog(1, "CREAR_CANAL", "Creo canal " + nom + " (" + nuevo->getTipo() + ")");
                 cout << "OK: Canal " << nom << " creado con ID #" << idNuevo << ".\n";
             }
@@ -541,6 +542,7 @@ public:
                     }
                     *ptrC = reemplazo;
                     indiceCanalesNombre.insertar(reemplazo->getNombre(), reemplazo);
+                    arbolCanalesAVL.insertar(reemplazo->getId(), reemplazo);
                     Canal** nodoEnLista = canales.buscarPtr([idC](Canal* c) { return c->getId() == idC; }, false);
                     if (nodoEnLista != nullptr) *nodoEnLista = reemplazo;
                     delete actual;
@@ -745,6 +747,7 @@ public:
 
                 Mensaje nuevo(idNuevo, idAutor, idCanal, idPadre, tipoFinal, contenidoFinal, obtenerTimestampActual());
                 mensajes.insertarFinal(nuevo);
+                arbolMensajesAVL.insertar(idNuevo, nuevo);
                 (*ptrC)->incrementarMensajes();
 
                 if (idPadre > 0) {
@@ -801,6 +804,7 @@ public:
                     ediciones.push(*m);
                     m->contenido = nuevoTxt;
                     m->fecha = obtenerTimestampActual();
+                    arbolMensajesAVL.insertar(m->id, *m);
                     registrarLog(m->idAutor, "EDITAR_MENSAJE", "Edito Msg#" + to_string(idM));
                     cout << "OK: Mensaje actualizado. Version anterior guardada en la pila de ediciones.\n";
                 }
