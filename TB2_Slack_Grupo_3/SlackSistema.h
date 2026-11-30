@@ -1316,6 +1316,26 @@ public:
             << " | Colisiones: " << indiceCanales.contarColisiones() << "\n";
         cout << "Hash Canales (Nombre)  -> Factor carga: " << indiceCanalesNombre.obtenerFactorCarga()
             << " | Colisiones: " << indiceCanalesNombre.contarColisiones() << "\n";
+
+        cout << "--- Metricas de AVL y grafo ---\n";
+        cout << "AVL Mensajes -> Nodos: " << arbolMensajesAVL.getTamano()
+            << " | Altura: " << arbolMensajesAVL.getAltura()
+            << " | Hojas: " << arbolMensajesAVL.contarHojas() << "\n";
+
+        cout << "AVL Canales  -> Nodos: " << arbolCanalesAVL.getTamano()
+            << " | Altura: " << arbolCanalesAVL.getAltura()
+            << " | Hojas: " << arbolCanalesAVL.contarHojas() << "\n";
+
+        int pesoMaximo = 0;
+        int usuarioMasActivo = grafoInteracciones.obtenerVerticeMasActivo(pesoMaximo);
+        cout << "Grafo -> Vertices: " << grafoInteracciones.getNumVertices()
+            << " | Aristas: " << grafoInteracciones.getNumAristas();
+
+        if (pesoMaximo > 0) {
+            cout << " | Usuario mas activo: #" << usuarioMasActivo
+                << " (peso saliente " << pesoMaximo << ")";
+        }
+        cout << "\n";
     }
 
     // ------------------------------------------------------------------------
