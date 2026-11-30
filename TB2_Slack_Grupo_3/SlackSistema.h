@@ -43,8 +43,9 @@ using namespace std;
 #include "MergeSort.h"
 #include "TimSort.h"
 
-//
-#include "Grafo.h  "
+//Arboles y Grafos
+#include "AVL.h"
+#include "Grafo.h"
 
 class SlackSistema {
 private:
@@ -65,6 +66,8 @@ private:
     TablaHash<string, Canal*> indiceCanalesNombre;
 
     //
+    ArbolAVL<int, Mensaje> arbolMensajesAVL;
+    ArbolAVL<int, Canal*> arbolCanalesAVL;
     Grafo<int> grafoInteracciones;
 
 
@@ -351,7 +354,7 @@ public:
             int idM = aleatorioRango(N_MSG) + 1;
             string tNotif = tiposNotif[rand() % 4];
             Notificacion n(i, idU, idM, tNotif, false);
-            //notificaciones.encolar(n);
+            notificaciones.encolar(n);
             out << "N|" << i << "|" << idU << "|" << idM << "|" << tNotif << "|0\n";
         }
         nextNotifId = N_NOT + 1;
