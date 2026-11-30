@@ -1351,6 +1351,84 @@ public:
     }
 
     // ------------------------------------------------------------------------
+    // OPCIÓN 13: ARBOLES BALANCEADOS
+    // ------------------------------------------------------------------------
+
+    void menuArbolesAVL() {
+        while (true) {
+            cout << "\n================ ARBOLES BALANCEADOS (AVL) ================\n";
+            cout << "AVL Mensajes -> Nodos: " << arbolMensajesAVL.getTamano()
+                << " | Altura: " << arbolMensajesAVL.getAltura() << "\n";
+            cout << "AVL Canales  -> Nodos: " << arbolCanalesAVL.getTamano()
+                << " | Altura: " << arbolCanalesAVL.getAltura() << "\n";
+            cout << "1. Buscar mensaje por ID\n";
+            cout << "2. Buscar mensajes por rango de ID\n";
+            cout << "3. Listar canales ordenados por ID\n";
+            cout << "4. Filtrar canales privados\n";
+            cout << "0. Volver\n";
+            cout << "Opcion: ";
+
+            int op = leerEnteroSeguro();
+            if (!cin || op == 0) return;
+
+            if (op == 1) {
+                cout << "ID del mensaje: ";
+                int id = leerEnteroSeguro();
+                Mensaje* mensaje = arbolMensajesAVL.buscar(id);
+
+                if (mensaje == nullptr) {
+                    cout << "Mensaje #" << id << " no encontrado en el AVL.\n";
+                }
+                else {
+                    cout << "Msg#" << mensaje->id << " [Canal:" << mensaje->idCanal
+                        << ", Autor:" << mensaje->idAutor << "] " << mensaje->fecha
+                        << ": " << mensaje->contenido << "\n";
+                }
+            }
+            else if (op == 2) {
+                cout << "ID minimo: ";
+                int minimo = leerEnteroSeguro();
+                cout << "ID maximo: ";
+                int maximo = leerEnteroSeguro();
+
+                if (minimo <= 0 || maximo < minimo) {
+                    cout << "Rango invalido.\n";
+                    continue;
+                }
+
+                auto resultados = arbolMensajesAVL.buscarRango(minimo, maximo);
+                cout << "Mensajes encontrados: " << resultados.size() << "\n";
+                int limite = min(20, static_cast<int>(resultados.size()));
+                for (int i = 0; i < limite; ++i) {
+                    const Mensaje& mensaje = resultados[i];
+                    cout << "  Msg#" << mensaje.id << " [Autor:" << mensaje.idAutor
+                        << "]: " << mensaje.contenido << "\n";
+                }
+            }
+            else if (op == 3) {
+                auto ordenados = arbolCanalesAVL.recorridoInOrden(25);
+                for (Canal* canal : ordenados) {
+                    cout << "  [" << canal->getId() << "] " << canal->getNombre()
+                        << " (" << canal->getTipo() << ") - Msgs: "
+                        << canal->getCantidadMensajes() << "\n";
+                }
+            }
+            else if (op == 4) {
+                auto privados = arbolCanalesAVL.filtrar(
+                    [](Canal* canal) { return canal->getTipo() == "privado"; }, 20
+                );
+                for (Canal* canal : privados) {
+                    cout << "  [" << canal->getId() << "] " << canal->getNombre()
+                        << " - Msgs: " << canal->getCantidadMensajes() << "\n";
+                }
+            }
+            else {
+                cout << "Opcion invalida.\n";
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
     // MENÚ PRINCIPAL DEL SISTEMA
     // ------------------------------------------------------------------------
     void ejecutarMenuPrincipal() {
@@ -1375,6 +1453,7 @@ public:
             cout << "|   10. Cargar datos                                     |\n";
             cout << "|   11. Resumen general                                  |\n";
             cout << "|   12. Registro de actividad                            |\n";
+            cout << "|   13. Consultar arboles balanceados(AVL)               |\n";
             cout << "|    0. Salir                                            |\n";
             cout << "==========================================================\n";
             cout << "Selecciona una opcion: ";
@@ -1399,6 +1478,7 @@ public:
             case 10: cargarDatos(); break;
             case 11: resumenGeneral(); break;
             case 12: verRegistroActividad(); break;
+            case 13: menuArbolesAVL(); break;
             case 0: cout << "Saliendo de Slack - UPC 2026-2...\n"; break;
             default: cout << "Opcion invalida.\n"; break;
             }
