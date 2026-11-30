@@ -1429,6 +1429,106 @@ public:
     }
 
     // ------------------------------------------------------------------------
+    // OPCIÓN 14: Interaccion con grafos
+    // ------------------------------------------------------------------------
+
+    void menuGrafoInteracciones() {
+        while (true) {
+            cout << "\n================ GRAFO DE INTERACCIONES ================\n";
+            cout << "Vertices: " << grafoInteracciones.getNumVertices()
+                << " | Aristas: " << grafoInteracciones.getNumAristas() << "\n";
+            cout << "1. Registrar mencion o interaccion\n";
+            cout << "2. Ver conexiones directas\n";
+            cout << "3. Explorar la red con BFS\n";
+            cout << "4. Verificar un camino con DFS\n";
+            cout << "5. Ver el usuario mas activo\n";
+            cout << "0. Volver\n";
+            cout << "Opcion: ";
+
+            int op = leerEnteroSeguro();
+            if (!cin || op == 0) return;
+
+            if (op == 1) {
+                cout << "ID del usuario de origen: ";
+                int origen = leerEnteroSeguro();
+                cout << "ID del usuario de destino: ";
+                int destino = leerEnteroSeguro();
+
+                if (origen == destino || indiceUsuarios.buscar(origen) == nullptr ||
+                    indiceUsuarios.buscar(destino) == nullptr) {
+                    cout << "Los IDs deben pertenecer a dos usuarios distintos.\n";
+                    continue;
+                }
+
+                grafoInteracciones.agregarArista(origen, destino, 1, "mencion", false);
+                registrarLog(origen, "INTERACCION_GRAFO",
+                    "Interaccion #" + to_string(origen) + " -> #" + to_string(destino));
+                cout << "Interaccion registrada.\n";
+            }
+            else if (op == 2) {
+                cout << "ID del usuario: ";
+                int usuario = leerEnteroSeguro();
+
+                auto vecinos = grafoInteracciones.obtenerVecinos(usuario);
+                if (vecinos.empty()) {
+                    cout << "El usuario no tiene interacciones salientes registradas.\n";
+                }
+                for (const auto& arista : vecinos) {
+                    cout << "  -> Usuario #" << arista.destino << " [" << arista.etiqueta
+                        << ", peso: " << arista.peso << "]\n";
+                }
+            }
+            else if (op == 3) {
+                cout << "ID del usuario inicial: ";
+                int usuario = leerEnteroSeguro();
+                cout << "Limite de usuarios a explorar: ";
+                int limite = leerEnteroSeguro();
+
+                if (limite <= 0 || indiceUsuarios.buscar(usuario) == nullptr) {
+                    cout << "Ingresa un usuario valido y un limite mayor que cero.\n";
+                    continue;
+                }
+
+                auto recorrido = grafoInteracciones.recorridoBFS(usuario, limite);
+                cout << "Usuarios alcanzados (" << recorrido.size() << "):";
+                for (int id : recorrido) {
+                    cout << " #" << id;
+                }
+                cout << "\n";
+            }
+            else if (op == 4) {
+                cout << "ID del usuario de origen: ";
+                int origen = leerEnteroSeguro();
+                cout << "ID del usuario de destino: ";
+                int destino = leerEnteroSeguro();
+
+                bool existe = grafoInteracciones.existeCaminoDFS(origen, destino);
+                cout << (existe ? "Existe un camino" : "No existe un camino")
+                    << " de #" << origen << " a #" << destino << ".\n";
+            }
+            else if (op == 5) {
+                int pesoMaximo = 0;
+                int id = grafoInteracciones.obtenerVerticeMasActivo(pesoMaximo);
+
+                if (pesoMaximo == 0) {
+                    cout << "El grafo aun no tiene interacciones.\n";
+                }
+                else {
+                    Usuario** usuario = indiceUsuarios.buscar(id);
+                    cout << "Usuario mas activo: #" << id;
+                    if (usuario != nullptr) {
+                        cout << " " << (*usuario)->nombre;
+                    }
+                    cout << " | Peso saliente: " << pesoMaximo << "\n";
+                }
+            }
+            else {
+                cout << "Opcion invalida.\n";
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
     // MENÚ PRINCIPAL DEL SISTEMA
     // ------------------------------------------------------------------------
     void ejecutarMenuPrincipal() {
@@ -1454,6 +1554,7 @@ public:
             cout << "|   11. Resumen general                                  |\n";
             cout << "|   12. Registro de actividad                            |\n";
             cout << "|   13. Consultar arboles balanceados(AVL)               |\n";
+            cout << "|   14. Red de menciones e interacciones (grafo)         |\n";
             cout << "|    0. Salir                                            |\n";
             cout << "==========================================================\n";
             cout << "Selecciona una opcion: ";
@@ -1479,6 +1580,7 @@ public:
             case 11: resumenGeneral(); break;
             case 12: verRegistroActividad(); break;
             case 13: menuArbolesAVL(); break;
+            case 14: menuGrafoInteracciones(); break;
             case 0: cout << "Saliendo de Slack - UPC 2026-2...\n"; break;
             default: cout << "Opcion invalida.\n"; break;
             }
