@@ -74,6 +74,7 @@ private:
     int nextUserId, nextCanalId, nextMensajeId, nextHiloId, nextNotifId, nextActId, nextAmistadId;
 
     void liberarCanales() {
+        arbolCanalesAVL.limpiar();
         NodoDoble<Canal*>* actual = canales.getCabeza();
         while (actual != nullptr) {
             delete actual->dato;
@@ -82,6 +83,22 @@ private:
         canales.limpiar();
         indiceCanales.limpiar();
         indiceCanalesNombre.limpiar();
+    }
+
+    void reconstruirIndicesAVL() {
+        arbolMensajesAVL.limpiar();
+        arbolCanalesAVL.limpiar();
+
+        const int limiteMensajes = 5000;
+        auto recientes = mensajes.filtrar(
+            [](const Mensaje&) { return true; }, limiteMensajes, true);
+        for (const auto& mensaje : recientes) {
+            arbolMensajesAVL.insertar(mensaje.id, mensaje);
+        }
+
+        for (Canal* canal : canales.aVector()) {
+            arbolCanalesAVL.insertar(canal->getId(), canal);
+        }
     }
 
     int leerEnteroSeguro() {
@@ -376,6 +393,7 @@ public:
         }
 
         //6. Poblar los 2 Arboles Balanceados (AVL) y el Grafo de Interacciones
+        reconstruirIndicesAVL();
         grafoInteracciones.limpiar();
 
 
@@ -1276,6 +1294,7 @@ public:
         nextActId = maxActId + 1;
         nextNotifId = maxNotifId + 1;
 
+        reconstruirIndicesAVL();
         cout << "\nOK: Colecciones reconstruidas desde los archivos .txt.\n";
     }
     // ------------------------------------------------------------------------
